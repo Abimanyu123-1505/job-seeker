@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwipeHire - Find Your Dream Job</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta name="description" content="Swipe through job opportunities and find your perfect match">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">SH</div>
+                <div class="header-text">
+                    <h1>SwipeHire</h1>
+                    <p id="user-greeting">Hi, John!</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <button class="icon-btn">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Swipe Page -->
+        <section id="swipe-page" class="page active">
+            <div class="swipe-container">
+                <div id="job-stack" class="job-stack">
+                    <!-- Job cards will be dynamically inserted here -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn reject-btn" onclick="swipeJob('left')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="action-btn undo-btn" onclick="undoLastSwipe()">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="action-btn save-btn" onclick="swipeJob('up')">
+                        <i class="fas fa-bookmark"></i>
+                    </button>
+                    <button class="action-btn apply-btn" onclick="swipeJob('right')">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="swipe-instructions">
+                    <p>Swipe or tap to make your choice</p>
+                    <div class="instruction-icons">
+                        <span><i class="fas fa-times text-red"></i> Pass</span>
+                        <span><i class="fas fa-bookmark text-blue"></i> Save</span>
+                        <span><i class="fas fa-heart text-green"></i> Apply</span>
+                    </div>
+                </div>
+
+                <div id="no-jobs-message" class="no-jobs-message" style="display: none;">
+                    <div class="empty-state">
+                        <i class="fas fa-heart empty-icon"></i>
+                        <h2>No more jobs!</h2>
+                        <p>You've swiped through all available jobs. Check back later for new opportunities.</p>
+                        <button class="btn btn-primary" onclick="loadMoreJobs()">Load More Jobs</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Browse Page -->
+        <section id="browse-page" class="page">
+            <div class="browse-container">
+                <div class="search-section">
+                    <div class="search-bar">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search jobs, companies, locations...">
+                    </div>
+                    <button class="filter-btn">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+
+                <div class="results-info">
+                    <p id="results-count">0 jobs found</p>
+                </div>
+
+                <div id="job-list" class="job-list">
+                    <!-- Job cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Applications Page -->
+        <section id="applications-page" class="page">
+            <div class="applications-container">
+                <div class="status-tabs">
+                    <button class="tab-btn active" data-status="all">All</button>
+                    <button class="tab-btn" data-status="pending">Pending</button>
+                    <button class="tab-btn" data-status="interview">Interview</button>
+                    <button class="tab-btn" data-status="rejected">Rejected</button>
+                </div>
+
+                <div id="applications-list" class="applications-list">
+                    <!-- Applications will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Resume Builder Page -->
+        <section id="resume-page" class="page">
+            <div class="resume-container">
+                <div class="resume-header">
+                    <h2>Resume Builder</h2>
+                    <div class="resume-actions">
+                        <button class="btn btn-outline">Preview</button>
+                        <button class="btn btn-primary">Download PDF</button>
+                    </div>
+                </div>
+
+                <div class="resume-form">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-grid">
+                            <input type="text" placeholder="First Name" id="firstName">
+                            <input type="text" placeholder="Last Name" id="lastName">
+                            <input type="email" placeholder="Email" id="email">
+                            <input type="tel" placeholder="Phone" id="phone">
+                            <input type="text" placeholder="Location" id="location" class="full-width">
+                            <input type="url" placeholder="LinkedIn Profile" id="linkedin" class="full-width">
+                        </div>
+                    </div>
+
+                    <!-- Professional Summary -->
+                    <div class="form-section">
+                        <h3>Professional Summary</h3>
+                        <textarea placeholder="Write a brief professional summary..." id="summary" rows="4"></textarea>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="form-section">
+                        <h3>Work Experience</h3>
+                        <div id="experience-list">
+                            <!-- Experience items will be dynamically added -->
+                        </div>
+                        <button type="button" class="btn btn-outline" onclick="addExperience()">
+                            <i class="fas fa-plus"></i> Add Experience
+                        </button>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="form-section">
+                        <h3>Education</h3>
+                        <div id="education-list">
+                            <!-- Education items will be dynamically added -->
+                        </div>
+                        <button type="button" class="btn btn-outline" onclick="addEducation()">
+                            <i class="fas fa-plus"></i> Add Education
+                        </button>
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="form-section">
+                        <h3>Skills</h3>
+                        <div class="skills-container">
+                            <div class="skill-category">
+                                <label>Technical Skills</label>
+                                <input type="text" placeholder="e.g., JavaScript, Python, React..." id="technicalSkills">
+                            </div>
+                            <div class="skill-category">
+                                <label>Soft Skills</label>
+                                <input type="text" placeholder="e.g., Leadership, Communication..." id="softSkills">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Page -->
+        <section id="profile-page" class="page">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profile-name">John Doe</h2>
+                        <p id="profile-email">john.doe@example.com</p>
+                    </div>
+                </div>
+
+                <div class="profile-sections">
+                    <div class="profile-section">
+                        <h3>Job Preferences</h3>
+                        <div class="preference-item">
+                            <label>Job Types</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" value="full-time" checked> Full-time</label>
+                                <label><input type="checkbox" value="part-time"> Part-time</label>
+                                <label><input type="checkbox" value="contract"> Contract</label>
+                                <label><input type="checkbox" value="internship"> Internship</label>
+                            </div>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <label>Preferred Industries</label>
+                            <select multiple id="industries">
+                                <option value="technology">Technology</option>
+                                <option value="finance">Finance</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="education">Education</option>
+                                <option value="marketing">Marketing</option>
+                            </select>
+                        </div>
+
+                        <div class="preference-item">
+                            <label>Salary Range</label>
+                            <div class="salary-range">
+                                <input type="number" placeholder="Min Salary" id="minSalary">
+                                <input type="number" placeholder="Max Salary" id="maxSalary">
+                            </div>
+                        </div>
+
+                        <div class="preference-item">
+                            <label><input type="checkbox" id="remoteWork" checked> Open to Remote Work</label>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3>Account Settings</h3>
+                        <button class="btn btn-outline full-width">Change Password</button>
+                        <button class="btn btn-outline full-width">Notification Settings</button>
+                        <button class="btn btn-outline full-width">Privacy Settings</button>
+                        <button class="btn btn-danger full-width">Delete Account</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-page="swipe-page">
+            <i class="fas fa-heart"></i>
+            <span>Swipe</span>
+        </button>
+        <button class="nav-btn" data-page="browse-page">
+            <i class="fas fa-search"></i>
+            <span>Browse</span>
+        </button>
+        <button class="nav-btn" data-page="applications-page">
+            <i class="fas fa-briefcase"></i>
+            <span>Applications</span>
+        </button>
+        <button class="nav-btn" data-page="resume-page">
+            <i class="fas fa-file-text"></i>
+            <span>Resume</span>
+        </button>
+        <button class="nav-btn" data-page="profile-page">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </button>
+    </nav>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

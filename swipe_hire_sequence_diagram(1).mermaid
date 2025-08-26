@@ -1,0 +1,113 @@
+sequenceDiagram
+    participant U as User
+    participant FE as Frontend
+    participant API as API Gateway
+    participant Auth as AuthService
+    participant MS as MatchingService
+    participant JS as JobService
+    participant RS as ResumeService
+    participant AS as ApplicationService
+    participant NS as NotificationService
+    participant DB as Database
+    participant ES as Elasticsearch
+    participant Cache as Redis
+
+    Note over U, Cache: User Registration & Login Flow
+    U->>FE: Register/Login
+    FE->>API: POST /auth/register
+    API->>Auth: register(email, password)
+    Auth->>DB: INSERT user
+    Auth->>NS: send_verification_email()
+    Auth-->>API: return AuthToken
+    API-->>FE: return token + user_data
+    FE-->>U: redirect to dashboard
+
+    Note over U, Cache: Job Card Loading & Swiping Flow
+    U->>FE: Load job cards
+    FE->>API: GET /jobs/recommendations
+    API->>Auth: verify_token()
+    API->>Cache: get_cached_recommendations(user_id)
+    alt Cache Miss
+        API->>MS: get_recommended_jobs(user_id, 10)
+        MS->>ES: search jobs with user preferences
+        ES->>DB: fetch job details
+        DB-->>ES: job data
+        ES-->>MS: ranked job list
+        MS->>Cache: cache_recommendations(user_id, jobs)
+        MS-->>API: job recommendations
+    else Cache Hit
+        Cache-->>API: cached jobs
+    end
+    API-->>FE: job cards data
+    FE-->>U: display job cards
+
+    Note over U, Cache: Swipe Action Processing
+    U->>FE: Swipe right on job
+    FE->>API: POST /swipes
+    API->>JS: record_swipe(user_id, job_id, "right")
+    JS->>DB: INSERT swipe_action
+    JS->>MS: update_user_preferences(swipe_data)
+    MS->>Cache: update_preference_cache()
+    
+    alt Auto-apply enabled
+        JS->>AS: create_application(user_id, job_id)
+        AS->>RS: get_active_resume(user_id)
+        RS->>DB: SELECT resume
+        DB-->>RS: resume data
+        AS->>DB: INSERT application
+        AS->>NS: send_application_notification()
+        NS->>DB: log notification
+        NS-->>AS: notification sent
+        AS-->>JS: application created
+    end
+    
+    JS-->>API: swipe recorded
+    API-->>FE: success response
+    FE-->>U: show success animation
+
+    Note over U, Cache: Resume Building Flow
+    U->>FE: Access resume builder
+    FE->>API: GET /resumes/templates
+    API->>RS: get_templates()
+    RS->>DB: SELECT templates
+    DB-->>RS: template list
+    RS-->>API: templates
+    API-->>FE: template options
+    U->>FE: Select template & enter data
+    FE->>API: POST /resumes
+    API->>RS: create_resume(user_id, data)
+    RS->>DB: INSERT resume
+    RS->>Cache: cache_resume(resume_id)
+    RS-->>API: resume created
+    API-->>FE: success + resume_id
+    
+    Note over U, Cache: PDF Generation
+    U->>FE: Generate PDF
+    FE->>API: GET /resumes/{id}/pdf
+    API->>RS: generate_pdf(resume_id)
+    RS->>Cache: get_cached_pdf(resume_id)
+    alt Cache Miss
+        RS->>DB: SELECT resume_data
+        DB-->>RS: complete resume
+        RS->>RS: render_pdf_template()
+        RS->>Cache: cache_pdf(resume_id, pdf_bytes)
+    end
+    RS-->>API: PDF bytes
+    API-->>FE: PDF download
+    FE-->>U: PDF file
+
+    Note over U, Cache: Application Tracking
+    U->>FE: View applications
+    FE->>API: GET /applications
+    API->>AS: get_user_applications(user_id)
+    AS->>DB: SELECT applications with job details
+    DB-->>AS: application list
+    AS-->>API: applications data
+    API-->>FE: applications
+    FE-->>U: application dashboard
+
+    Note over U, Cache: Real-time Notifications
+    NS->>NS: application_status_changed()
+    NS->>FE: WebSocket notification
+    FE->>U: Show notification popup
+    NS->>Cache: update_notification_count()

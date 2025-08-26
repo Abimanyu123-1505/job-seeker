@@ -1,0 +1,166 @@
+classDiagram
+    class User {
+        +id: UUID
+        +email: string
+        +password_hash: string
+        +first_name: string
+        +last_name: string
+        +phone: string
+        +location: Location
+        +preferences: UserPreferences
+        +created_at: DateTime
+        +updated_at: DateTime
+        +is_active: boolean
+        +email_verified: boolean
+        +__init__(email: str, password: str)
+        +authenticate(password: str) boolean
+        +update_profile(data: dict) boolean
+        +get_swipe_history() List[SwipeAction]
+    }
+
+    class UserPreferences {
+        +id: UUID
+        +user_id: UUID
+        +job_types: List[string]
+        +salary_min: number
+        +salary_max: number
+        +location_radius: number
+        +remote_ok: boolean
+        +industries: List[string]
+        +experience_level: string
+        +__init__(user_id: UUID)
+        +update_preferences(data: dict) boolean
+        +get_matching_criteria() dict
+    }
+
+    class Resume {
+        +id: UUID
+        +user_id: UUID
+        +title: string
+        +personal_info: PersonalInfo
+        +summary: string
+        +experiences: List[WorkExperience]
+        +educations: List[Education]
+        +skills: List[Skill]
+        +additional_sections: dict
+        +template_id: UUID
+        +created_at: DateTime
+        +updated_at: DateTime
+        +is_active: boolean
+        +__init__(user_id: UUID, title: str)
+        +generate_pdf() bytes
+        +update_section(section: str, data: dict) boolean
+        +validate_completeness() boolean
+    }
+
+    class Job {
+        +id: UUID
+        +employer_id: UUID
+        +title: string
+        +description: string
+        +requirements: List[string]
+        +salary_min: number
+        +salary_max: number
+        +location: Location
+        +job_type: string
+        +industry: string
+        +experience_level: string
+        +benefits: List[string]
+        +created_at: DateTime
+        +expires_at: DateTime
+        +is_active: boolean
+        +view_count: number
+        +application_count: number
+        +__init__(employer_id: UUID, title: str)
+        +calculate_match_score(user: User) number
+        +increment_views() void
+        +get_applications() List[Application]
+    }
+
+    class SwipeAction {
+        +id: UUID
+        +user_id: UUID
+        +job_id: UUID
+        +action: string
+        +timestamp: DateTime
+        +match_score: number
+        +__init__(user_id: UUID, job_id: UUID, action: str)
+        +is_right_swipe() boolean
+        +create_application() Application
+    }
+
+    class Application {
+        +id: UUID
+        +user_id: UUID
+        +job_id: UUID
+        +resume_id: UUID
+        +status: string
+        +cover_letter: string
+        +applied_at: DateTime
+        +updated_at: DateTime
+        +employer_notes: string
+        +__init__(user_id: UUID, job_id: UUID, resume_id: UUID)
+        +update_status(status: str) boolean
+        +get_timeline() List[StatusChange]
+        +send_notification() void
+    }
+
+    class Employer {
+        +id: UUID
+        +company_name: string
+        +email: string
+        +password_hash: string
+        +company_description: string
+        +website: string
+        +industry: string
+        +size: string
+        +location: Location
+        +logo_url: string
+        +verified: boolean
+        +created_at: DateTime
+        +__init__(company_name: str, email: str)
+        +post_job(job_data: dict) Job
+        +get_applications(job_id: UUID) List[Application]
+        +update_application_status(app_id: UUID, status: str) boolean
+    }
+
+    class MatchingService {
+        +calculate_job_score(user: User, job: Job) number
+        +get_recommended_jobs(user_id: UUID, limit: int) List[Job]
+        +update_user_preferences(user_id: UUID, swipe_data: SwipeAction) void
+        +train_model(user_interactions: List[SwipeAction]) void
+    }
+
+    class ResumeBuilder {
+        +create_resume(user_id: UUID, template_id: UUID) Resume
+        +update_section(resume_id: UUID, section: str, data: dict) boolean
+        +generate_pdf(resume_id: UUID) bytes
+        +get_templates() List[ResumeTemplate]
+        +validate_resume(resume: Resume) ValidationResult
+    }
+
+    class AuthenticationService {
+        +register(email: str, password: str) User
+        +login(email: str, password: str) AuthToken
+        +refresh_token(refresh_token: str) AuthToken
+        +logout(user_id: UUID) boolean
+        +verify_email(token: str) boolean
+        +reset_password(email: str) boolean
+    }
+
+    class NotificationService {
+        +send_application_update(application: Application) void
+        +send_match_notification(user_id: UUID, job: Job) void
+        +send_email(to: str, template: str, data: dict) void
+        +create_push_notification(user_id: UUID, message: str) void
+    }
+
+    User ||--|| UserPreferences : has
+    User ||--o{ Resume : creates
+    User ||--o{ SwipeAction : performs
+    User ||--o{ Application : submits
+    Job ||--o{ SwipeAction : receives
+    Job ||--o{ Application : has
+    Job }o--|| Employer : posted_by
+    Application }o--|| Resume : uses
+    SwipeAction ||--o| Application : creates
